@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131a">
+  <meta name="description" content="The Leak Page — your music, your way.">
+  <title>theleakpage — Your music, your way</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script>window.onSpotifyWebPlaybackSDKReady = () => window.dispatchEvent(new Event("spotify-sdk-ready"));</script>
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://js-cdn.music.apple.com/musickit/v3/musickit.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="theleakpage home">
+        <img class="brand-logo-image" src="/theleakpage-logo.png" alt="The Leak Page">
+      </a>
+
+      <div class="side-label">YOUR SPACE</div>
+      <nav class="main-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-view="overview"><span class="nav-icon">⌂</span> Listen Now</button>
+        <button class="nav-link" data-view="all"><span class="nav-icon">◫</span> All tracks <span class="nav-count" id="track-count">—</span></button>
+        <button class="nav-link" data-view="favorites"><span class="nav-icon">♡</span> Liked songs</button>
+        <button class="nav-link" data-view="recent"><span class="nav-icon">◷</span> Recently played</button>
+        <button class="nav-link" data-view="add-music"><span class="nav-icon">＋</span> Add your music</button>
+        <button class="nav-link" id="sidebar-import-library-button" type="button" aria-label="Import playlists" title="Import playlists"><span class="nav-icon">⇩</span> Import playlists</button>
+      </nav>
+
+      <div class="playlist-heading">
+        <span class="side-label">PLAYLISTS</span>
+        <button class="icon-button add-playlist" id="create-playlist" title="Create playlist" aria-label="Create playlist">+</button>
+      </div>
+      <nav class="playlist-nav" id="playlist-nav" aria-label="Playlists"></nav>
+
+      <div class="sidebar-bottom">
+        <div class="local-note">
+          <span class="local-dot"></span>
+          <div><strong>Just for you</strong><small>Files stay on this device</small></div>
+        </div>
+        <div class="sidebar-foot">YOUR MUSIC, YOUR WAY <span>✳</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="history-buttons">
+          <button class="icon-button back-button" id="back-button" title="Back" aria-label="Go back">‹</button>
+          <button class="icon-button forward-button" id="forward-button" title="Forward" aria-label="Go forward">›</button>
+        </div>
+        <label class="search-box">
+          <span class="search-icon">⌕</span>
+          <input id="search-input" type="search" placeholder="Search songs or artists..." autocomplete="off">
+          <kbd>⌘ K</kbd>
+        </label>
+        <button class="pill-button spotify-search" id="spotify-search" title="Search Spotify for the entered song or artist">Search Spotify</button>
+        <button class="pill-button import-library-button" id="import-library-button" type="button">Import playlists</button>
+        <button class="pill-button quick-add-button" id="quick-add-button" title="Add MP3 files privately">＋ Add MP3</button>
+        <input id="quick-add-music-input" type="file" accept="audio/mpeg,.mp3" multiple hidden>
+        <button class="pill-button spotify-login" id="spotify-login"><span class="spotify-button-dot"></span><span id="spotify-login-label">Connect Spotify</span></button>
+        <button class="pill-button account-login-button" id="account-login-button" type="button">Sign in</button>
+        <span id="spotify-status" class="spotify-status" role="status">Spotify not connected</span>
+        <button class="pill-button brightness-toggle" id="brightness-toggle" type="button" aria-label="Switch to diurnal brightness" title="Switch brightness"><span aria-hidden="true">◐</span><span id="brightness-label">Nocturnal</span></button>
+        <button class="pill-button mixer-open" id="open-mixer"><span class="mixer-glyph">≋</span> Mixer</button>
+      </header>
+
+      <section class="overview-view" id="overview-view">
+        <div class="overview-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> THE NEXT WAVE · EDITION 001</div><h1>New gen<span>.</span></h1><p>Five artists bending rap into something else. Pick a lane and press play.</p></div>
+          <button class="primary-button overview-add-button" id="overview-add-music"><span>＋</span> Add MP3 files</button>
+        </div>
+        <section class="artist-station" id="artist-station" aria-label="Artist discovery">
+          <div class="artist-station-topline">
+            <div class="artist-tabs" id="artist-tabs" role="tablist" aria-label="Choose an artist"></div>
+            <div class="artist-station-controls">
+              <button class="artist-icon-button" id="artist-prev" type="button" aria-label="Previous artist">←</button>
+              <span id="artist-position" aria-live="polite">01 / 05</span>
+              <button class="artist-icon-button" id="artist-next" type="button" aria-label="Next artist">→</button>
+            </div>
+          </div>
+          <div class="artist-feature" id="artist-feature" aria-live="polite"></div>
+          <div class="artist-station-footer">
+            <span><i></i> FIVE VOICES. ZERO SKIPS.</span>
+            <button type="button" id="artist-shuffle">SURPRISE ME <span>↗</span></button>
+          </div>
+        </section>
+        <div class="overview-grid">
+          <button class="overview-now-card glass-surface" id="overview-now-playing" type="button" aria-label="Open now playing">
+            <span class="overview-kicker">NOW PLAYING</span>
+            <span class="overview-cover" id="overview-cover"><span>♪</span></span>
+            <span class="overview-track-copy"><strong id="overview-track-title">Your next favorite starts here</strong><small id="overview-track-subtitle">Choose a track from your library</small></span>
+            <span class="overview-open">↗</span>
+          </button>
+          <div class="overview-side-stack">
+            <button class="overview-action-card glass-surface" id="overview-open-library" type="button"><span class="overview-action-icon">◫</span><span><strong>Your library</strong><small><b id="overview-library-count">0</b> tracks ready to play</small></span><span class="overview-open">↗</span></button>
+            <button class="overview-action-card glass-surface" id="overview-open-add" type="button"><span class="overview-action-icon">＋</span><span><strong>Bring your music</strong><small>Add MP3s privately in one click</small></span><span class="overview-open">↗</span></button>
+            <button class="overview-action-card glass-surface" id="overview-open-mixer" type="button"><span class="overview-action-icon">≋</span><span><strong>Make a transition</strong><small>Open the mixer and AutoMix</small></span><span class="overview-open">↗</span></button>
+          </div>
+        </div>
+        <div class="overview-section-heading"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> BACK IN ROTATION</div><h2>Recently played</h2></div><button class="text-button" id="overview-see-library">See your library <span>↗</span></button></div>
+        <div class="overview-recent-list" id="overview-recent-list"></div>
+      </section>
+
+      <section class="hero" id="hero-section">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR COLLECTION, REIMAGINED</div>
+          <h1 id="page-title">Your sound.<br><span>Your rules.</span></h1>
+          <p id="page-description">Every track you’ve collected, in one place.<br>Press play and make it yours.</p>
+          <div class="hero-actions">
+            <button class="primary-button" id="play-all"><span class="play-triangle">▶</span> Play something</button>
+            <span class="library-caption"><span class="caption-dot"></span><span id="library-caption">Your library is ready</span></span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-center"><span class="art-star">✳</span></div>
+          <span class="art-note note-one">♪</span><span class="art-note note-two">♫</span>
+          <span class="art-caption">SIDE A<br><b>AFTER DARK</b></span>
+          <span class="art-index">NO. 001</span>
+        </div>
+        <div class="hero-index"><span>01</span><span class="index-rule"></span><span>04</span></div>
+      </section>
+
+      <section class="spotify-results-section" id="spotify-results-section" hidden>
+        <div class="section-heading spotify-results-heading"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> SPOTIFY SEARCH</div><h2 id="spotify-results-title">Results</h2></div><button class="icon-button" id="close-spotify-results" aria-label="Close Spotify results">×</button></div>
+        <p class="spotify-results-status" id="spotify-results-status" role="status"></p>
+        <div class="spotify-results-list" id="spotify-results-list"></div>
+      </section>
+
+      <section class="add-music-view" id="add-music-view" hidden>
+        <div class="add-music-intro">
+          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR MUSIC, YOUR WAY</div>
+          <h2>Add your music</h2>
+          <p>Bring your audio into theleakpage. Private files stay in this browser; public songs join this site's shared library.</p>
+        </div>
+        <div class="upload-card">
+          <div class="upload-dropzone" id="upload-dropzone">
+            <span class="upload-icon">♫</span>
+            <strong>Drop your songs here</strong>
+            <span>MP3, WAV, M4A, FLAC, or OGG · up to 100 MB each</span>
+            <button class="primary-button" id="choose-music-files" type="button">Choose audio files</button>
+            <input id="music-file-input" type="file" accept="audio/mpeg,audio/wav,audio/mp4,audio/flac,audio/ogg,.mp3,.wav,.m4a,.flac,.ogg" multiple hidden>
+          </div>
+          <div class="upload-visibility">
+            <label class="field-label" for="music-visibility">WHO CAN SEE THESE SONGS?</label>
+            <select class="lyrics-track-select" id="music-visibility">
+              <option value="private">Private · only in this browser</option>
+              <option value="public">Public · add to this site's shared library</option>
+            </select>
+            <p>Private music stays in this browser and does not sync to other devices. A hosted site does not include audio files from your computer. Spotify offline downloads are DRM-protected and cannot be uploaded; import Spotify albums to browse and stream them through Spotify instead.</p>
+          </div>
+          <p class="upload-status" id="upload-status" role="status">Choose one or more audio files to add them.</p>
+        </div>
+        <div class="section-heading upload-library-heading"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> ADDED BY YOU</div><h2>Your uploads <span id="upload-count">0</span></h2></div></div>
+        <div class="upload-list" id="upload-list"></div>
+      </section>
+
+      <section class="quick-row" id="quick-row">
+        <article class="quick-card liked-card" id="liked-card">
+          <div class="quick-art liked-art"><span>♥</span><i>✳</i></div>
+          <div class="quick-card-copy"><span>YOUR COLLECTION</span><strong>Liked songs</strong><small id="liked-count">0 tracks</small></div>
+          <button class="quick-play" data-view-link="favorites" aria-label="Open liked songs">↗</button>
+        </article>
+        <article class="quick-card mix-card">
+          <div class="quick-art mix-art"><span>≋</span><i></i></div>
+          <div class="quick-card-copy"><span>IN THE POCKET</span><strong>Open the mixer</strong><small>Two decks. Your call.</small></div>
+          <button class="quick-play" id="card-mixer" aria-label="Open mixer">↗</button>
+        </article>
+        <article class="quick-card lyric-card">
+          <div class="quick-art lyric-art"><span>“</span><i>♪</i></div>
+          <div class="quick-card-copy"><span>ON THE SAME PAGE</span><strong>Lyrics that follow</strong><small>Bring your .lrc files</small></div>
+          <button class="quick-play" id="card-lyrics" aria-label="Open lyrics">↗</button>
+        </article>
+      </section>
+
+      <section class="track-section" id="track-section">
+        <div class="section-heading">
+          <div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> THE COLLECTION</div><h2 id="section-title">All tracks <span id="section-count"></span></h2></div>
+          <div class="section-tools">
+            <button class="text-button" id="lyrics-open"><span>♫</span> Lyrics</button>
+            <label class="sort-control" for="sort-select"><span>Sort</span><select id="sort-select" class="sort-select" aria-label="Sort tracks"><option value="title-asc">A–Z</option><option value="title-desc">Z–A</option><option value="artist">Artist</option><option value="duration">Duration</option></select></label>
+          </div>
+        </div>
+        <div class="playlist-banner" id="playlist-banner" hidden>
+          <div class="playlist-banner-cover" id="playlist-banner-cover">♫</div>
+          <div class="playlist-banner-copy"><span class="eyebrow section-eyebrow">YOUR PLAYLIST</span><strong id="playlist-banner-name"></strong><small id="playlist-banner-duration"></small></div>
+          <button class="outline-button" id="change-playlist-cover" type="button">Change cover</button>
+          <input id="playlist-cover-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <div class="track-table">
+          <div class="track-header"><span class="track-number">#</span><span>TITLE</span><span class="album-col">ALBUM</span><span class="date-col">FORMAT</span><span class="duration-col">TIME</span><span></span></div>
+          <div id="track-list" class="track-list"></div>
+          <div id="empty-state" class="empty-state" hidden>
+            <span>◌</span><strong>No tracks here yet</strong><p>Try another search, or add a track to this playlist.</p>
+          </div>
+        </div>
+      </section>
+      <footer class="page-footer"><span>YOUR MUSIC, NO NOISE.</span><span>KEEP IT PLAYING <b>✳</b></span></footer>
+    </main>
+  </div>
+
+  <div class="player-bar">
+    <div class="now-playing">
+      <div class="now-playing-trigger" id="now-playing-trigger" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="now-playing-dialog" title="Open now playing">
+        <div class="mini-cover" id="current-cover"><span>✳</span></div>
+        <div class="now-copy"><strong id="current-title">Pick a track</strong><small id="current-subtitle">Your collection is waiting</small></div>
+      </div>
+      <button class="icon-button like-current" id="like-current" aria-label="Like current track">♡</button>
+    </div>
+    <div class="transport">
+      <div class="transport-buttons">
+        <button class="transport-icon" id="shuffle-button" title="Shuffle" aria-label="Toggle shuffle">⤨</button>
+        <button class="transport-icon" id="previous-button" title="Previous track" aria-label="Previous track">|‹</button>
+        <button class="play-button" id="toggle-play" title="Play" aria-label="Play">▶</button>
+        <button class="transport-icon" id="next-button" title="Next track" aria-label="Next track">›|</button>
+        <button class="transport-icon" id="repeat-button" title="Repeat" aria-label="Toggle repeat">↻</button>
+      </div>
+      <div class="timeline"><span id="elapsed-time">0:00</span><input id="seek-bar" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="total-time">0:00</span></div>
+    </div>
+    <div class="player-tools">
+      <button class="player-tool lyrics-tool" id="player-lyrics" title="Lyrics" aria-label="Open lyrics">♫</button>
+      <button class="player-tool download-tool" id="download-current" title="Download current track" aria-label="Download current track">↓</button>
+      <span class="volume-icon">◖</span><input id="volume-control" type="range" min="0" max="100" value="75" aria-label="Volume">
+    </div>
+  </div>
+
+  <audio id="deck-a-audio" preload="metadata"></audio>
+  <audio id="deck-b-audio" preload="metadata"></audio>
+
+  <dialog class="now-playing-dialog" id="now-playing-dialog" aria-label="Now playing">
+    <div class="expanded-player">
+      <div class="expanded-player-main">
+        <img class="expanded-backdrop" id="expanded-backdrop" alt="" aria-hidden="true" hidden>
+        <div class="expanded-topbar"><span class="overview-kicker"><i></i> PLAYING NOW</span><button class="icon-button expanded-close" id="close-now-playing" aria-label="Close player">×</button></div>
+        <button class="expanded-artwork" id="expanded-artwork" type="button" aria-label="Open lyrics">
+          <img id="expanded-cover" alt="" hidden>
+          <span id="expanded-cover-placeholder">♪</span>
+          <span class="expanded-artwork-hint">♫ &nbsp; View lyrics</span>
+        </button>
+        <div class="expanded-track-heading"><div><h2 id="expanded-title">Pick a track</h2><p id="expanded-subtitle">Your collection is waiting</p></div><button class="icon-button expanded-like" id="expanded-like" aria-label="Like current track">♡</button></div>
+        <div class="expanded-timeline"><span id="expanded-elapsed">0:00</span><input id="expanded-seek" type="range" min="0" max="1000" value="0" aria-label="Seek through track"><span id="expanded-duration">0:00</span></div>
+        <div class="expanded-transport">
+          <button class="transport-icon" id="expanded-shuffle" title="Toggle shuffle" aria-label="Toggle shuffle">⤨</button>
+          <button class="transport-icon" id="expanded-previous" title="Previous track" aria-label="Previous track">|‹</button>
+          <button class="play-button expanded-play" id="expanded-toggle-play" title="Play" aria-label="Play">▶</button>
+          <button class="transport-icon" id="expanded-next" title="Next track" aria-label="Next track">›|</button>
+          <button class="transport-icon" id="expanded-repeat" title="Toggle repeat" aria-label="Toggle repeat">↻</button>
+        </div>
+        <div class="expanded-volume-row"><span aria-hidden="true">◖</span><input id="expanded-volume-control" type="range" min="0" max="100" value="75" aria-label="Player volume"><span aria-hidden="true">◗</span></div>
+        <div class="expanded-footer"><button class="outline-button" id="expanded-lyrics">♫ &nbsp; Lyrics</button><button class="outline-button" id="expanded-add-music">＋ &nbsp; Add MP3</button></div>
+      </div>
+      <aside class="expanded-side-panel">
+        <section class="expanded-queue">
+          <div class="expanded-queue-heading"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> UP NEXT</div><h2>Queue</h2></div><span id="expanded-queue-count"></span></div>
+          <p class="expanded-queue-context">From your library</p>
+          <div class="expanded-queue-list" id="expanded-queue-list"></div>
+          <button class="expanded-queue-link" id="expanded-see-library">Browse all tracks <span>↗</span></button>
+        </section>
+      </aside>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="mixer-dialog" aria-labelledby="mixer-title">
+    <div class="modal-header"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> TWO DECKS, ONE ROOM</div><h2 id="mixer-title">The mixer</h2></div><button class="icon-button modal-close" data-close="mixer-dialog" aria-label="Close mixer">×</button></div>
+    <div class="mixer-decks">
+      <section class="mixer-deck">
+        <div class="deck-topline"><span class="deck-label"><i></i> DECK A</span><span id="deck-a-status">READY</span></div>
+        <div class="deck-track"><div class="deck-cover deck-cover-a">A</div><div><strong id="deck-a-title">Pick a track</strong><small>MAIN PLAYER</small></div></div>
+        <div class="deck-wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="eq-controls" data-deck="a">
+          <label><span>LOW</span><input type="range" min="-12" max="12" value="0" data-band="low"><b>0</b></label>
+          <label><span>MID</span><input type="range" min="-12" max="12" value="0" data-band="mid"><b>0</b></label>
+          <label><span>HIGH</span><input type="range" min="-12" max="12" value="0" data-band="high"><b>0</b></label>
+        </div>
+      </section>
+      <section class="mixer-deck deck-b">
+        <div class="deck-topline"><span class="deck-label"><i></i> DECK B</span><span id="deck-b-status">STANDBY</span></div>
+        <label class="deck-select-label" for="deck-b-select">CHOOSE A TRACK</label>
+        <select id="deck-b-select" class="deck-select"><option value="">Select a track...</option></select>
+        <div class="deck-track"><div class="deck-cover deck-cover-b">B</div><div><strong id="deck-b-title">Choose a track</strong><small>SECOND DECK</small></div></div>
+        <div class="deck-wave wave-b"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="eq-controls" data-deck="b">
+          <label><span>LOW</span><input type="range" min="-12" max="12" value="0" data-band="low"><b>0</b></label>
+          <label><span>MID</span><input type="range" min="-12" max="12" value="0" data-band="mid"><b>0</b></label>
+          <label><span>HIGH</span><input type="range" min="-12" max="12" value="0" data-band="high"><b>0</b></label>
+        </div>
+        <button class="deck-play" id="deck-b-play">▶ &nbsp; Play deck B</button>
+      </section>
+    </div>
+    <div class="crossfader-row"><span>DECK A</span><label class="crossfader"><input type="range" id="crossfader" min="0" max="100" value="50" aria-label="Crossfader"></label><span>DECK B</span></div>
+    <section class="automix-panel" aria-labelledby="automix-title">
+      <div><strong id="automix-title">AutoMix · continuous</strong><p>It analyzes both songs’ beat grids, starts the next track on its intro beat, and crossfades before the outgoing song ends.</p></div>
+      <button class="primary-button automix-button" id="automix-button" aria-pressed="false">✦ AutoMix off</button>
+      <span id="automix-status" class="automix-status" role="status">AutoMix is off. It analyzes tracks locally on this device.</span>
+    </section>
+    <p class="mixer-footnote">Headphones recommended. Equal-power crossfade keeps the blend smooth.</p>
+  </dialog>
+
+  <dialog class="modal lyrics-modal" id="lyrics-dialog" aria-labelledby="lyrics-title">
+    <div class="lyrics-shell">
+      <header class="lyrics-header">
+        <div class="lyrics-now-playing">
+          <div class="mini-cover lyrics-cover"><span>♪</span></div>
+          <div class="lyrics-track-picker"><span class="lyrics-kicker">LIVE LYRICS</span><strong id="lyrics-track-title">Pick a track to begin</strong><small id="lyrics-match-status">Choose a song, then add its lyrics</small></div>
+        </div>
+        <div class="lyrics-modal-links"><label class="sr-only" for="lyrics-track-select">Choose song for lyrics</label><select id="lyrics-track-select" class="lyrics-track-select" aria-label="Choose song for lyrics"><option value="">Choose a song...</option></select><a class="genius-link" id="genius-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Genius ↗</a><button class="icon-button modal-close" data-close="lyrics-dialog" aria-label="Close lyrics">×</button></div>
+      </header>
+      <div class="lyrics-layout" id="lyrics-layout" data-tab="lyrics">
+        <aside class="lyrics-sidebar">
+          <div class="lyrics-edit-heading"><span class="lyrics-kicker">MAKE IT YOURS</span><strong>Edit or add lyrics</strong></div>
+          <div class="lyrics-sidebar-actions"><button class="outline-button" id="scan-library-lyrics">Find in library</button><button class="outline-button" id="import-lyrics">＋ Import .lrc</button></div>
+          <div class="ai-lyrics-panel">
+            <label for="ai-lyrics-prompt">ORIGINAL WORDS</label>
+            <input id="ai-lyrics-prompt" type="text" maxlength="120" placeholder="Mood or theme...">
+            <button class="outline-button" id="generate-original-lyrics" type="button">✦ Generate original</button>
+            <small id="ai-lyrics-status" role="status">Creates new lyrics; never copies the selected song.</small>
+          </div>
+          <input id="lyrics-file-input" type="file" accept=".lrc,text/plain" hidden>
+          <p id="library-lyrics-progress" class="library-lyrics-progress" role="status" hidden></p>
+        </aside>
+        <main class="lyrics-reader">
+          <div id="lyrics-body" class="lyrics-body"><div class="lyrics-empty"><span>♫</span><strong>No lyrics added yet</strong><p>Choose a song, then paste the words or add an LRC file.</p></div></div>
+          <div class="lyrics-sync-controls" id="lyrics-sync-controls">
+            <button class="outline-button" id="start-lyrics-sync" disabled>▶ Sync</button>
+            <button class="outline-button" id="mark-lyric-line" disabled>Mark next</button>
+            <button class="text-button" id="undo-lyric-line" disabled>Undo</button>
+            <span id="lyrics-sync-progress">Tap sync to begin timing.</span>
+          </div>
+          <details class="lyrics-edit-details" id="lyrics-edit-details">
+            <summary id="lyrics-edit-summary">Edit words</summary>
+            <label class="field-label lyrics-editor-label" for="lyrics-editor">PASTE OR EDIT LYRICS</label>
+            <textarea id="lyrics-editor" class="lyrics-editor" placeholder="[00:12.50] First line&#10;[00:16.20] Second line"></textarea>
+            <div class="lyrics-editor-actions"><span>Press Space or Mark next when each line begins.</span><button class="primary-button" id="save-lyrics" disabled>Save lyrics</button></div>
+          </details>
+        </main>
+      </div>
+      <div class="lyrics-player-controls">
+        <div class="lyrics-timeline"><span id="lyrics-elapsed">0:00</span><input id="lyrics-seek" type="range" min="0" max="1000" value="0" aria-label="Seek through song"><span id="lyrics-duration">0:00</span></div>
+        <div class="lyrics-transport"><button class="transport-icon" id="lyrics-previous" type="button" aria-label="Previous track">|‹</button><button class="lyrics-play" id="lyrics-play" type="button" aria-label="Play">▶</button><button class="transport-icon" id="lyrics-next" type="button" aria-label="Next track">›|</button></div>
+        <div class="lyrics-volume"><span aria-hidden="true">◖</span><input id="lyrics-volume" type="range" min="0" max="100" value="75" aria-label="Player volume"><span aria-hidden="true">◗</span></div>
+      </div>
+      <nav class="lyrics-tabs" role="tablist" aria-label="Lyrics view">
+        <button class="lyrics-tab active" id="lyrics-tab-read" type="button" role="tab" aria-selected="true" aria-controls="lyrics-layout" data-lyrics-tab="lyrics">♫ <span>Lyrics</span></button>
+        <button class="lyrics-tab" id="lyrics-tab-edit" type="button" role="tab" aria-selected="false" aria-controls="lyrics-layout" data-lyrics-tab="edit">✎ <span>Edit</span></button>
+      </nav>
+    </div>
+  </dialog>
+
+  <dialog class="modal playlist-dialog metadata-dialog" id="metadata-dialog" aria-labelledby="metadata-title">
+    <form id="metadata-form">
+      <div class="modal-header"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> MAKE IT YOURS</div><h2 id="metadata-title">Track details</h2></div><button type="button" class="icon-button modal-close" data-close="metadata-dialog" aria-label="Close">×</button></div>
+      <p class="metadata-filename" id="metadata-filename"></p>
+      <label class="field-label" for="metadata-artist">ARTIST</label><input class="playlist-input" id="metadata-artist" maxlength="100" placeholder="Artist name">
+      <label class="field-label" for="metadata-album">ALBUM</label><input class="playlist-input" id="metadata-album" maxlength="100" placeholder="Album name">
+      <div class="field-label artwork-label">COVER ART <span>Choose an image already in your folder or upload one.</span></div>
+      <div class="artwork-options" id="artwork-options"></div>
+      <label class="upload-artwork"><span>↑</span> Upload a cover image<input id="artwork-file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <button class="primary-button playlist-submit" type="submit">Save track details <span>↗</span></button>
+    </form>
+  </dialog>
+
+  <dialog class="modal playlist-dialog" id="playlist-dialog" aria-labelledby="playlist-dialog-title">
+    <form id="playlist-form">
+      <div class="modal-header"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> MAKE A LITTLE SPACE</div><h2 id="playlist-dialog-title">New playlist</h2></div><button type="button" class="icon-button modal-close" data-close="playlist-dialog" aria-label="Close">×</button></div>
+      <label class="field-label" for="playlist-name">NAME YOUR PLAYLIST</label><input class="playlist-input" id="playlist-name" maxlength="40" placeholder="e.g. 2am, no skips" required>
+      <div class="playlist-cover-editor">
+        <div class="playlist-cover-preview" id="playlist-cover-preview">♫</div>
+        <div><strong>Make it yours</strong><small>Choose an album cover image for this playlist.</small><label class="outline-button playlist-cover-pick" for="playlist-cover-input">＋ Choose cover<input id="playlist-cover-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></label></div>
+      </div>
+      <button class="primary-button playlist-submit" type="submit">Create playlist <span>↗</span></button>
+    </form>
+  </dialog>
+
+  <dialog class="modal playlist-dialog" id="add-to-playlist-dialog" aria-labelledby="add-to-playlist-title">
+    <div class="modal-header"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> SAVE IT FOR LATER</div><h2 id="add-to-playlist-title">Add to playlist</h2></div><button class="icon-button modal-close" data-close="add-to-playlist-dialog" aria-label="Close">×</button></div>
+    <p class="add-track-name" id="add-track-name"></p><div id="add-playlist-options" class="add-playlist-options"></div>
+  </dialog>
+
+  <dialog class="modal import-dialog" id="import-dialog" aria-labelledby="import-title">
+    <div class="modal-header"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> BRING YOUR ROTATION</div><h2 id="import-title">Import playlists</h2></div><button type="button" class="icon-button modal-close" data-close="import-dialog" aria-label="Close">×</button></div>
+    <p class="import-explanation">Import playlist and album names, tracks, and artwork. Play Spotify tracks here with Premium; this app streams them from Spotify and does not copy the audio. Spotify offline downloads cannot be transferred to this site.</p>
+    <section class="import-provider">
+      <div class="import-provider-heading"><div><strong>Spotify</strong><small>Import playlists, saved albums, and Liked Songs. Audio stays on Spotify.</small></div><div><button class="outline-button" id="import-spotify-connect" type="button">Connect Spotify</button> <button class="primary-button" id="import-all-spotify" type="button">Import all Spotify music</button></div></div>
+      <p class="import-status" id="spotify-import-status" role="status">Checking Spotify setup…</p>
+      <details class="provider-help" id="spotify-import-help"><summary>Setup help</summary><ol><li>The site owner adds a Spotify Client ID and Secret to the server’s <code>.env</code>.</li><li>Spotify app Redirect URI must match this site’s <code>/callback</code> address.</li><li>Choose Connect Spotify and approve playlist and library access. The Spotify app credentials belong to the site owner; visitors only sign into their own Spotify account.</li></ol></details>
+      <div class="import-playlist-list" id="spotify-import-list"></div>
+      <p class="import-status" id="spotify-album-status" role="status"></p>
+      <div class="import-playlist-list" id="spotify-album-import-list"></div>
+    </section>
+    <section class="import-provider">
+      <div class="import-provider-heading"><div><strong>Apple Music</strong><small>Authorize your Apple Music account in this browser.</small></div><button class="outline-button" id="import-apple-connect" type="button">Connect Apple Music</button></div>
+      <p class="import-status" id="apple-import-status" role="status">Checking Apple Music setup…</p>
+      <details class="provider-help" id="apple-import-help"><summary>Setup help</summary><ol><li>The site owner creates a Media ID with MusicKit enabled, creates a Media Services private key, and signs an ES256 developer token.</li><li>Add only the signed developer token to the server’s <code>.env</code>; never add the <code>.p8</code> private key or paste credentials into the browser.</li><li>Register the public HTTPS domain in MusicKit, then visitors choose Connect Apple Music and approve access to their own account.</li></ol></details>
+      <div class="import-playlist-list" id="apple-import-list"></div>
+    </section>
+    <p class="import-footnote">Imported collections appear in the sidebar. Select a song to play it through its original music service.</p>
+  </dialog>
+
+  <dialog class="modal account-dialog" id="account-dialog" aria-labelledby="account-title">
+    <div class="modal-header"><div><div class="eyebrow section-eyebrow"><span class="eyebrow-line"></span> YOUR THELEAKPAGE ACCOUNT</div><h2 id="account-title">Sign in</h2></div><button type="button" class="icon-button modal-close" data-close="account-dialog" aria-label="Close">×</button></div>
+    <p class="account-explanation">Sign in with Google or Apple. This signs you into theleakpage; connect Spotify or Apple Music separately to import playlists.</p>
+    <p class="account-status" id="account-status" role="status">Checking sign-in setup…</p>
+    <div class="account-provider-buttons">
+      <button class="account-provider-button google-provider" id="google-sign-in" type="button"><span class="provider-mark">G</span> Continue with Google</button>
+      <button class="account-provider-button apple-provider" id="apple-sign-in" type="button"><span class="provider-mark">A</span> Continue with Apple</button>
+    </div>
+    <button class="outline-button account-sign-out" id="account-sign-out" type="button" hidden>Sign out</button>
+    <details class="provider-help account-setup-help" id="account-setup-help"><summary>Why can’t I sign in yet?</summary><ol><li>This site needs a public HTTPS address for real users. Apple web sign-in does not work reliably at a local <code>127.0.0.1</code> address.</li><li>The site owner creates a Supabase project, enables Google and Apple sign-in, and registers this site’s callback and redirect URLs.</li><li>Add the Supabase project URL and public anon/publishable key to the server’s <code>.env</code>, then restart the app.</li></ol><p>These keys are not present yet, so sign-in remains disabled until setup is complete. Playlist data is currently stored in this browser and does not sync between devices.</p></details>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
