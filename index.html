@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
+ <link rel="stylesheet" href="./styles.css">
   <script>window.onSpotifyWebPlaybackSDKReady = () => window.dispatchEvent(new Event("spotify-sdk-ready"));</script>
   <script src="https://sdk.scdn.co/spotify-player.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -19,8 +19,7 @@
   <div class="app-shell">
     <aside class="sidebar">
       <a class="brand" href="#" aria-label="theleakpage home">
-        <img class="brand-logo-image" src="/theleakpage-logo.png" alt="The Leak Page">
-      </a>
+      <img class="brand-logo-image" src="./theleakpage-logo.png" alt="The Leak Page">      </a>
 
       <div class="side-label">YOUR SPACE</div>
       <nav class="main-nav" aria-label="Main navigation">
@@ -415,6 +414,6 @@
     <details class="provider-help account-setup-help" id="account-setup-help"><summary>Why can’t I sign in yet?</summary><ol><li>This site needs a public HTTPS address for real users. Apple web sign-in does not work reliably at a local <code>127.0.0.1</code> address.</li><li>The site owner creates a Supabase project, enables Google and Apple sign-in, and registers this site’s callback and redirect URLs.</li><li>Add the Supabase project URL and public anon/publishable key to the server’s <code>.env</code>, then restart the app.</li></ol><p>These keys are not present yet, so sign-in remains disabled until setup is complete. Playlist data is currently stored in this browser and does not sync between devices.</p></details>
   </dialog>
 
-  <script src="/app.js" defer></script>
+ <script src="./app.js" defer></script>
 </body>
 </html>
